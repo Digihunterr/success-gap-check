@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Success Gap Check</title>
+<meta property="og:title" content="Success Gap Check">
+<meta property="og:type" content="website">
+<meta name="description" content="A free two-minute self-check for project teams. Score how much your team and your leadership care about eight success criteria, from schedule and budget to strategic alignment and ROI, and see both views overlaid on a radar chart with a Gap Score out of 100, a gap-by-criterion bar chart, three practical suggestions and a shareable result card. Also known as a project success alignment check or stakeholder alignment radar.">
+<meta property="og:description" content="A free two-minute self-check for project teams. Score how much your team and your leadership care about eight success criteria, from schedule and budget to strategic alignment and ROI, and see both views overlaid on a radar chart with a Gap Score out of 100, a gap-by-criterion bar chart, three practical suggestions and a shareable result card. Also known as a project success alignment check or stakeholder alignment radar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens: Soft UI Evolution ===== */
+:root{color-scheme:light dark;
+/* colour */
+--bg:light-dark(#ebe9e5,#1c1a18);--bg-alt:light-dark(#e2dfda,#151312);
+--surface:light-dark(#f3f1ee,#242220);--surface-2:light-dark(#e8e5e0,#2d2a27);
+--ink:light-dark(#191714,#f0ece7);--muted:light-dark(#55504a,#b5aea6);--line:light-dark(rgba(25,23,20,.08),rgba(255,255,255,.07));
+--team:light-dark(#191714,#f0ece7);--on-team:light-dark(#fff,#191714);
+--lead:light-dark(#c3361d,#ff7d63);--on-lead:light-dark(#fff,#1a0d0a);--lead-soft:light-dark(#f6dcd5,#3d221b);
+--focus:light-dark(#c3361d,#ff7d63);--status:light-dark(#a12b15,#ff9d88);
+/* soft depth: light source top-left */
+--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.045));--lo:light-dark(rgba(110,96,80,.22),rgba(0,0,0,.55));
+--shadow-raised:-6px -6px 14px var(--hi),8px 8px 20px var(--lo);
+--shadow-raised-sm:-3px -3px 7px var(--hi),4px 4px 10px var(--lo);
+--shadow-inset:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi);
+--shadow-pressed:inset 2px 2px 5px rgba(0,0,0,.25),inset -1px -1px 3px rgba(255,255,255,.12);
+--ring:0 0 0 3px var(--bg),0 0 0 6px var(--focus);
+/* type */
+--font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+--fs-xs:13px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;
+--fw-reg:400;--fw-med:500;--fw-semi:600;--fw-bold:700;--fw-black:800;
+/* space, 4/8 scale */
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+/* radius */
+--r-sm:12px;--r-md:16px;--r-lg:24px;--r-pill:999px;
+/* motion */
+--dur-fast:120ms;--dur:220ms;--ease:cubic-bezier(.2,.7,.2,1);
+/* share card (fixed light palette so the image looks the same everywhere) */
+--card-bg:#ebe9e5;--card-ink:#191714;--card-muted:#55504a;--card-lead:#c3361d;--card-grid:#d3cec7;--card-lead-fill:rgba(195,54,29,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* ===== Base ===== */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:var(--s4);scroll-padding-bottom:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw-reg) var(--fs-md)/1.6 var(--font);overflow-x:clip;min-height:100dvh}
+.tab{font-variant-numeric:tabular-nums}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+a:focus-visible{border-radius:4px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0 0 var(--s3);font-weight:var(--fw-black);letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 var(--s1);font-weight:var(--fw-bold);text-wrap:balance}
+h3{font-size:var(--fs-lg);line-height:1.3;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:inherit;text-underline-offset:3px}
+.skip{position:absolute;left:var(--s4);top:-60px;background:var(--team);color:var(--on-team);padding:10px var(--s4);border-radius:var(--r-sm);z-index:9}
+.skip:focus{top:var(--s3)}
+
+/* ===== Layout ===== */
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,var(--s4),env(safe-area-inset-left,0px));padding-right:max(5vw,var(--s4),env(safe-area-inset-right,0px))}
+.band.pt0{padding-top:0}
+.band.alt{background:var(--bg-alt)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;gap:var(--s5);align-items:end}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.tool{display:grid;gap:var(--s5);grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.tool{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.res{position:sticky;top:var(--s4);align-self:start}}
+
+/* ===== Surfaces ===== */
+.pan,.pmi,.tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-raised)}
+.pan{padding:clamp(18px,2.6vw,32px)}
+.pmi{padding:var(--s5)}
+.tip{padding:var(--s5)}
+.lede{font-size:clamp(17px,2vw,20px);max-width:46ch;margin-bottom:var(--s5)}
+.hint{color:var(--muted);font-size:15px;margin-bottom:var(--s3)}
+.hint.tight{margin:0}.hint.small{font-size:var(--fs-sm)}
+.eyebrow{font-size:var(--fs-lg);color:var(--muted);font-weight:var(--fw-semi)}
+
+/* ===== PMI bars, progress, meter: inset tracks ===== */
+.pmi h2{font-size:var(--fs-md);margin-bottom:var(--s3)}
+.bar2{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin-bottom:10px}
+.trk{height:14px;background:var(--surface-2);border-radius:var(--r-pill);box-shadow:var(--shadow-inset);overflow:hidden;display:block}
+.trk i{display:block;height:100%;border-radius:var(--r-pill)}
+.trk i.lead{background:var(--lead)}.trk i.team{background:var(--team)}
+.bar2 b{text-align:right}
+.src{font-size:var(--fs-xs);color:var(--muted);margin:var(--s3) 0 0}
+.prog{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--muted);margin-bottom:var(--s2)}
+.prog .trk{flex:1;height:8px}
+.prog .trk i{background:var(--team);transform-origin:left;transform:scaleX(0);transition:transform var(--dur) var(--ease)}
+.meter{position:relative;height:12px;border-radius:var(--r-pill);margin:18px 0 6px;background:linear-gradient(90deg,var(--surface-2),var(--lead-soft) 50%,var(--lead));box-shadow:var(--shadow-inset)}
+.meter i{position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);box-shadow:var(--shadow-raised-sm);transform:translateX(-12px);transition:left var(--dur) var(--ease)}
+.mlab{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--muted);gap:6px}
+
+/* ===== Score form ===== */
+.scale{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--fs-xs);color:var(--muted);margin:0 0 var(--s1);padding-left:5.6em;max-width:calc(5.6em + 320px)}
+fieldset{border:0;margin:0;padding:var(--s4) 0;border-top:1px solid var(--line)}
+fieldset:first-of-type{border-top:0}
+legend{font-weight:var(--fw-bold);padding:0;display:contents}
+.nm{display:flex;justify-content:space-between;gap:var(--s1) 10px;flex-wrap:wrap;margin-bottom:var(--s2)}
+.nm small{font-weight:var(--fw-med);color:var(--muted);font-size:var(--fs-sm)}
+.pick{display:grid;grid-template-columns:5.2em minmax(0,320px);align-items:center;gap:var(--s2);margin-top:10px}
+.pick>span{font-size:15px;font-weight:var(--fw-semi);display:flex;align-items:center;gap:6px}
+.pick>span i{width:14px;height:3px;border-radius:2px;background:var(--team)}
+.pick.l>span i{background:repeating-linear-gradient(90deg,var(--lead) 0 5px,transparent 5px 8px)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;height:44px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-raised-sm);font-weight:var(--fw-semi);cursor:pointer;transition:box-shadow var(--dur-fast) var(--ease),background-color var(--dur-fast),transform var(--dur-fast)}
+.seg label:hover span{background:var(--surface-2)}
+.seg input:active+span{transform:scale(.96);box-shadow:var(--shadow-inset)}
+.seg input:focus-visible+span{box-shadow:var(--ring)}
+.pick.t .seg input:checked+span{background:var(--team);color:var(--on-team);border-color:transparent;box-shadow:var(--shadow-pressed)}
+.pick.l .seg input:checked+span{background:var(--lead);color:var(--on-lead);border-color:transparent;box-shadow:var(--shadow-pressed)}
+
+/* ===== Buttons ===== */
+.btns{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.btns.mt{margin-top:var(--s5)}
+.btn{min-height:44px;padding:10px 20px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-raised-sm);font:var(--fw-semi) 15px var(--font);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:var(--s2);transition:box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast),background-color var(--dur-fast)}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:scale(.98);box-shadow:var(--shadow-inset)}
+.btn:focus-visible{box-shadow:var(--ring)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.p{background:var(--lead);color:var(--on-lead);border-color:transparent}
+.btn.p:hover{filter:brightness(1.06);background:var(--lead)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* ===== Result ===== */
+.score{display:flex;gap:var(--s4) 20px;align-items:center;flex-wrap:wrap}
+.big{font-size:clamp(76px,11vw,112px);font-weight:var(--fw-black);line-height:.9;color:var(--lead);letter-spacing:-.04em}
+.big small{font-size:.26em;color:var(--muted);letter-spacing:0;font-weight:var(--fw-semi)}
+.verdict b{font-size:var(--fs-xl);display:block;line-height:1.2}
+.verdict p{color:var(--muted);margin:var(--s1) 0 0;font-size:15px;max-width:34ch}
+.key{font-size:var(--fs-sm);font-weight:var(--fw-semi);margin:20px 0 0;display:flex;align-items:center;gap:var(--s2) 18px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:var(--s2)}
+.key i{display:inline-block;width:24px;height:3px;border-radius:2px;background:var(--team)}
+.key .kl i{background:repeating-linear-gradient(90deg,var(--lead) 0 6px,transparent 6px 9px);height:4px}
+svg#radar{width:100%;display:block;margin:var(--s1) 0}
+.lean{font-size:15px;border-top:1px solid var(--line);padding-top:var(--s3);margin:0}
+.ghead,.gr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr) 2.2em;align-items:center}
+.ghead{font-size:var(--fs-xs);color:var(--muted);margin-top:22px}
+.ghead span:nth-child(2){text-align:right;padding-right:var(--s2)}.ghead span:nth-child(3){padding-left:var(--s2)}
+.gaps{display:grid;gap:var(--s2);margin-top:var(--s3)}
+.gr{font-size:var(--fs-sm)}
+.gr .side{height:18px;display:flex}
+.gr .side.a{justify-content:flex-end;border-right:2px solid var(--line)}
+.gr .side i{display:block;height:100%;transition:transform var(--dur) var(--ease)}
+.gr .a i{background:var(--team);border-radius:var(--r-pill) 0 0 var(--r-pill);transform-origin:right}
+.gr .b i{background:var(--lead);border-radius:0 var(--r-pill) var(--r-pill) 0;transform-origin:left}
+.gr b{text-align:right}
+
+/* ===== Tips ===== */
+.tips{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:20px}
+.tip .g{font-weight:var(--fw-bold);font-size:var(--fs-sm);margin-bottom:var(--s2);display:flex;gap:var(--s2);align-items:center;color:var(--muted)}
+.tip .g i{width:10px;height:10px;border-radius:50%;background:var(--team)}
+.tip .g i.L{background:var(--lead)}
+.tip p{margin:0}
+
+/* ===== Share ===== */
+.share{display:grid;gap:var(--s6);grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.share{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:center}}
+#card{width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--r-lg);display:block;background:var(--card-bg);box-shadow:var(--shadow-raised)}
+#msg{min-height:1.6em;font-weight:var(--fw-semi);font-size:15px;color:var(--status)}
+
+/* ===== Footer, sticky bar ===== */
+footer{font-size:var(--fs-sm);color:var(--muted)}
+.foot{padding-block:var(--s5) 96px}
+#bar{position:fixed;left:var(--s2);right:var(--s2);bottom:calc(var(--s2) + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-raised);padding:6px var(--s4);display:flex;justify-content:space-between;align-items:center;gap:var(--s3);font-weight:var(--fw-semi);z-index:5;transition:transform var(--dur) var(--ease),opacity var(--dur)}
+#bar.off{transform:translateY(130%);opacity:0}
+#bar b{font-size:var(--fs-xl);color:var(--lead)}
+#bar a{min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s2);text-decoration:underline}
+@media(min-width:960px){#bar{display:none}html{scroll-padding-bottom:var(--s4)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){.pan,.pmi,.tip,.btn,.seg span{border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<a class="skip" href="#h-out">Skip to your result</a>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Success Gap Check</h1>
+   <p class="lede">Does your team define project success the same way your leadership does? Score both views and see the gap in two minutes.</p>
+   <a class="btn p cta" href="#h-in">Start scoring<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+  </div>
+  <section class="pmi" aria-labelledby="h-pmi">
+   <h2 id="h-pmi">Strategic alignment as the top success criterion</h2>
+   <div class="bar2"><span>Senior leaders</span><span class="trk"><i class="lead" style="width:55%"></i></span><b class="tab">55%</b></div>
+   <div class="bar2"><span>Project teams</span><span class="trk"><i class="team" style="width:24%"></i></span><b class="tab">24%</b></div>
+   <p class="src">A 31-point gap, up from 11 two years ago. Source: <a href="https://www.pmi.org/about/press-media/2026/project-success-report-2026" target="_blank" rel="noopener">PMI Pulse of the Profession 2026</a></p>
+  </section>
+ </div>
+</header>
+
+<main class="band pt0">
+ <div class="wrap tool">
+  <form class="pan" id="f" aria-labelledby="h-in" onsubmit="return false">
+   <h2 id="h-in">How much does each one matter?</h2>
+   <p class="hint">Score each criterion twice: how your team sees it, and how your leadership sees it. The form starts with example scores; change them to match your project.</p>
+   <div class="prog" aria-live="polite"><span id="pt" class="tab">0 of 8 changed</span><span class="trk"><i id="pb"></i></span></div>
+   <p class="scale" aria-hidden="true"><span>1 = not important</span><span>5 = top priority</span></p>
+   <div id="rows"></div>
+   <div class="btns mt">
+    <button type="button" class="btn" id="undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button type="button" class="btn" id="ex">Load example</button>
+    <button type="button" class="btn" id="clr">Reset to all 3s</button>
+   </div>
+  </form>
+
+  <section class="pan res" aria-labelledby="h-out" tabindex="-1" id="res">
+   <h2 id="h-out" class="eyebrow">Your Gap Score</h2>
+   <div class="score" aria-live="polite" aria-atomic="true"><div class="big tab" id="g">0<small>/100</small></div><div class="verdict" id="v"></div></div>
+   <div class="meter" aria-hidden="true"><i id="mi"></i></div>
+   <div class="mlab" aria-hidden="true"><span>Aligned</span><span>Drifting</span><span>Split</span><span>Two projects</span></div>
+   <p class="key"><span><i></i>Team view</span><span class="kl"><i></i>Leadership view</span></p>
+   <svg id="radar" role="img" aria-label="Radar chart of team and leadership priorities. The gap by criterion is listed below it."></svg>
+   <p class="lean" id="lean"></p>
+   <div class="ghead" aria-hidden="true"><span></span><span>Team rates higher</span><span>Leaders rate higher</span><span></span></div>
+   <div class="gaps" id="gaps" role="list" aria-label="Gap by criterion"></div>
+  </section>
+ </div>
+</main>
+
+<section class="band pt0" aria-labelledby="h-tips">
+ <div class="wrap">
+  <h2 id="h-tips">Three things to do this week</h2>
+  <p class="hint tight">Based on your three biggest gaps.</p>
+  <div class="tips" id="tips"></div>
+ </div>
+</section>
+
+<section class="band alt" aria-labelledby="h-share">
+ <div class="wrap share">
+  <img id="card" width="1080" height="1350" alt="">
+  <div>
+   <h2 id="h-share">Share your result</h2>
+   <p class="hint">Post your card and ask your network how big their gap is. Or send it to your sponsor and ask them to score the leadership side.</p>
+   <div class="btns">
+    <button type="button" class="btn p" id="cpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Copy image</button>
+    <button type="button" class="btn" id="cpt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy text</button>
+    <a class="btn" id="li" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Share on LinkedIn</a>
+   </div>
+   <p id="msg" role="status" aria-live="polite"></p>
+   <p class="hint small tight">To save the card, long-press it on your phone or right-click it on a computer.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap">Made by <a href="https://www.linkedin.com/in/aavcioglu" target="_blank" rel="noopener">Abdurrahman Avcioglu</a>. Nothing you enter leaves your browser.</div>
+</footer>
+<div id="bar" class="off" aria-hidden="true"><span>Gap Score <b id="bg" class="tab">0</b> <span id="bb"></span></span><a href="#res" tabindex="-1">See result</a></div>
+<script>
+{
+const URL_=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'';
+const C=[
+ {n:'On schedule',s:'Schedule',d:1,L:"Leadership cares more about the date than the team does. Find out what the date protects (a launch, a contract, a budget year) and tell the team, so the deadline has a reason.",T:"The team guards a date that matters less to leadership. Ask whether a short slip that adds value is acceptable before burning effort on the schedule."},
+ {n:'On budget',s:'Budget',d:1,L:"Cost matters more to leadership than to the team. Share spend against value every month, so spending is a choice and never a surprise.",T:"The team watches cost harder than leadership needs. Ask which extra spend would buy the most value, and propose it."},
+ {n:'Full scope delivered',s:'Scope',d:1,L:"Leadership expects the full scope more than the team plans for it. Agree in writing which features are must-haves before the next scope cut.",T:"The team chases scope that leadership values less. Rank features by business value with your sponsor and drop the bottom of the list."},
+ {n:'Quality, few defects',s:'Quality',d:1,L:"Leadership expects a higher quality bar than the team aims for. Agree on two or three measurable acceptance criteria with your sponsor.",T:"The team sets a higher quality bar than leadership asks for. Check where good enough is acceptable and move that effort to value."},
+ {n:'Strategic alignment',s:'Strategy',d:0,L:"Leadership sees this project as strategic, the team sees a plan. At the next team meeting, say in one sentence which company goal the project serves.",T:"The team thinks the project is strategic but leadership doesn't rate it that way. Ask which goal they think it serves, or whether priorities have moved."},
+ {n:'ROI, business value',s:'ROI',d:0,L:"Leadership judges the project by its return and the team doesn't track it. Add one business-value number to your status report.",T:"The team talks about value more than leadership asks for it. Tie your value claims to a number leadership already uses."},
+ {n:'Long-term value',s:'Long-term',d:0,L:"Leadership thinks in years, the team thinks in milestones. Ask your sponsor what should still be true three years after go-live, and plan for it.",T:"The team invests for the long term while leadership looks at the near term. Show early returns so the long-term work keeps its budget."},
+ {n:'Customer outcome',s:'Customer',d:0,L:"Leadership cares more about the customer result than the team does. Bring one real customer or user voice into your next review.",T:"The team is closer to the customer than leadership is. Bring a short customer story to the next steering meeting."}
+];
+const EX={t:[5,4,5,4,2,2,2,3],l:[3,4,3,3,5,5,4,4]};
+const BANDS=[[15,'Aligned','You and your leadership mostly agree on what success means. Keep checking as the project changes.'],[30,'Drifting','Small differences that grow if nobody names them.'],[50,'Split','Your team and your leadership are judging the project by different scorecards.'],[100,'Two different projects','The same project can be called a success and a failure at the same time.']];
+const $=i=>document.getElementById(i);
+const cp=o=>JSON.parse(JSON.stringify(o));
+let S,hist=[],cv=null,touched=new Set();
+const gap=()=>{let d=0;C.forEach((c,i)=>d+=Math.abs(S.t[i]-S.l[i]));return Math.round(d/(C.length*4)*100)};
+const band=g=>BANDS.find(b=>g<=b[0]);
+const avg=(a,f)=>{const x=a.filter((v,i)=>f(C[i]));return x.reduce((p,q)=>p+q,0)/x.length};
+const top3=()=>C.map((c,i)=>({c,i,d:S.l[i]-S.t[i]})).filter(x=>x.d).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)||a.c.d-b.c.d).slice(0,3);
+
+function rows(){
+ $('rows').innerHTML=C.map((c,i)=>`<fieldset><div class="nm"><legend>${c.n}</legend><small id="d${i}"></small></div>
+ ${['t','l'].map(k=>`<div class="pick ${k}"><span id="lb${k}${i}"><i></i>${k=='t'?'Team':'Leaders'}</span><div class="seg" role="radiogroup" aria-labelledby="lb${k}${i}" aria-describedby="d${i}">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${k}${i}" id="r${k}${i}${v}" value="${v}" aria-label="${c.n}, ${k=='t'?'team':'leadership'} view: ${v} of 5"><span>${v}</span></label>`).join('')}</div></div>`).join('')}</fieldset>`).join('');
+}
+function set(n){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();S=n;render()}
+
+function render(){
+ C.forEach((c,i)=>{['t','l'].forEach(k=>{$('r'+k+i+S[k][i]).checked=true});
+  const d=S.l[i]-S.t[i];$('d'+i).textContent=d==0?'Same view':`Gap ${Math.abs(d)}, ${d>0?'leaders':'team'} rate it higher`});
+ $('undo').disabled=!hist.length;
+ $('pt').textContent=`${touched.size} of 8 criteria changed`;$('pb').style.transform=`scaleX(${touched.size/8})`;
+ const g=gap(),b=band(g);
+ $('g').innerHTML=g+'<small>/100</small>';$('bg').textContent=g;$('bb').textContent=b[1];
+ $('v').innerHTML=`<b>${b[1]}</b><p>${b[2]}</p>`;
+ $('mi').style.left=Math.min(g,100)+'%';
+ const td=avg(S.t,c=>c.d),tv=avg(S.t,c=>!c.d),ld=avg(S.l,c=>c.d),lv=avg(S.l,c=>!c.d);
+ const lean=(d,v)=>Math.abs(d-v)<.5?'balances delivery and value':d>v?'leans toward delivery':'leans toward value';
+ $('lean').innerHTML=`<b>Your team</b> ${lean(td,tv)}. <b>Your leadership</b> ${lean(ld,lv)}.`;
+ $('gaps').innerHTML=C.map((c,i)=>{const d=S.l[i]-S.t[i],w=Math.abs(d)/4;return `<div class="gr" role="listitem" aria-label="${c.n}: ${d==0?'no gap':'gap '+Math.abs(d)+', '+(d>0?'leaders':'team')+' rate it higher'}"><span>${c.s}</span><span class="side a"><i style="width:100%;transform:scaleX(${d<0?w:0})"></i></span><span class="side b"><i style="width:100%;transform:scaleX(${d>0?w:0})"></i></span><b class="tab">${Math.abs(d)||'·'}</b></div>`}).join('');
+ draw();tips();card();
+ try{localStorage.setItem('sgc',JSON.stringify(S))}catch(e){}
+}
+
+function tips(){
+ const t=top3();
+ const out=t.map(x=>`<article class="tip"><div class="g"><i class="${x.d>0?'L':''}"></i>Gap of ${Math.abs(x.d)} · ${x.d>0?'leaders':'team'} rate it higher</div><h3>${x.c.n}</h3><p>${x.d>0?x.c.L:x.c.T}</p></article>`);
+ const fill=[['Write it down',"You and your leadership agree here. Put the shared definition of success on one page at the front of your status report."],['Check again',"Re-run this check with your sponsor at the next milestone. Gaps open quietly when priorities move."],['Ask the team',"Ask two team members to score it on their own. If their answers differ from yours, the gap starts inside the team."]];
+ while(out.length<3){const f=fill[out.length];out.push(`<article class="tip"><div class="g"><i></i>No gap left here</div><h3>${f[0]}</h3><p>${f[1]}</p></article>`)}
+ $('tips').innerHTML=out.join('');
+}
+
+function pts(cx,cy,r,vals){return vals.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/C.length;return[cx+Math.cos(a)*r*v/5,cy+Math.sin(a)*r*v/5]})}
+function draw(){
+ const svg=$('radar'),w=svg.clientWidth||400,h=Math.min(w*.85,420),cx=w/2,cy=h/2,r=Math.min(w/2-84,h/2-28);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+ const P=a=>a.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
+ let o='';
+ for(let k=1;k<=5;k++)o+=`<polygon points="${P(pts(cx,cy,r,C.map(()=>k)))}" fill="none" stroke="var(--line)"/>`;
+ C.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/C.length,ca=Math.cos(a),sa=Math.sin(a);
+  o+=`<line x1="${cx}" y1="${cy}" x2="${cx+ca*r}" y2="${cy+sa*r}" stroke="var(--line)"/>`;
+  o+=`<text x="${cx+ca*(r+12)}" y="${cy+sa*(r+12)+(sa>.5?13:sa<-.5?-5:5)}" text-anchor="${ca>.3?'start':ca<-.3?'end':'middle'}" font-size="13" font-weight="600" fill="var(--muted)">${c.s}</text>`});
+ const L=pts(cx,cy,r,S.l),T=pts(cx,cy,r,S.t);
+ o+=`<polygon points="${P(L)}" fill="var(--lead)" fill-opacity=".16" stroke="var(--lead)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
+ o+=`<polygon points="${P(T)}" fill="none" stroke="var(--team)" stroke-width="2.5"/>`;
+ T.forEach((p,i)=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--team)"><title>${C[i].n}, team: ${S.t[i]} of 5</title></circle>`);
+ L.forEach((p,i)=>o+=`<rect x="${p[0]-4}" y="${p[1]-4}" width="8" height="8" fill="var(--lead)"><title>${C[i].n}, leadership: ${S.l[i]} of 5</title></rect>`);
+ svg.innerHTML=o;
+}
+
+let ct;function card(){clearTimeout(ct);ct=setTimeout(paint,200)}
+async function paint(){
+ try{await document.fonts.load('800 40px "Schibsted Grotesk"');await document.fonts.load('600 20px "Schibsted Grotesk"')}catch(e){}
+ const W=1080,H=1350;cv=cv||document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+ const F=tk('--font'),INK=tk('--card-ink'),BR=tk('--card-lead'),MU=tk('--card-muted'),BG=tk('--card-bg'),GR=tk('--card-grid'),FILL=tk('--card-lead-fill');
+ x.fillStyle=BG;x.fillRect(0,0,W,H);
+ const g=gap(),b=band(g);
+ x.fillStyle=INK;x.font=`700 44px ${F}`;x.fillText('Our project’s Success Gap',72,120);
+ x.fillStyle=BR;x.font=`800 230px ${F}`;x.fillText(g,64,330);
+ const nw=x.measureText(String(g)).width;
+ x.fillStyle=MU;x.font=`600 48px ${F}`;x.fillText('/100',64+nw+14,330);
+ x.fillStyle=INK;x.font=`800 52px ${F}`;x.fillText(b[1],72,410);
+ const cx=W/2,cy=790,r=290;
+ x.strokeStyle=GR;x.lineWidth=2;
+ const path=v=>{x.beginPath();pts(cx,cy,r,v).forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath()};
+ for(let k=1;k<=5;k++){path(C.map(()=>k));x.stroke()}
+ x.font=`600 30px ${F}`;x.fillStyle=MU;
+ C.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/C.length,ca=Math.cos(a),sa=Math.sin(a);
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+ca*r,cy+sa*r);x.stroke();
+  x.textAlign=ca>.3?'left':ca<-.3?'right':'center';x.fillText(c.s,cx+ca*(r+18),cy+sa*(r+18)+(sa>.5?28:sa<-.5?-8:10))});
+ x.textAlign='left';
+ path(S.l);x.fillStyle=FILL;x.fill();x.setLineDash([18,10]);x.strokeStyle=BR;x.lineWidth=6;x.stroke();x.setLineDash([]);
+ path(S.t);x.strokeStyle=INK;x.stroke();
+ const ky=1190;x.lineWidth=7;x.strokeStyle=INK;x.beginPath();x.moveTo(72,ky-18);x.lineTo(112,ky-18);x.stroke();
+ x.font=`700 30px ${F}`;x.fillStyle=INK;x.fillText('Team',124,ky-8);
+ x.setLineDash([14,8]);x.strokeStyle=BR;x.beginPath();x.moveTo(250,ky-18);x.lineTo(300,ky-18);x.stroke();x.setLineDash([]);
+ x.fillStyle=BR;x.fillText('Leadership',312,ky-8);
+ const t=top3()[0];x.fillStyle=MU;x.font=`500 30px ${F}`;x.textAlign='right';x.fillText(t?'Biggest gap: '+t.c.s:'No gap found',W-72,ky-8);x.textAlign='left';
+ x.fillStyle=INK;x.fillRect(0,H-100,W,100);x.fillStyle=BG;x.font=`700 30px ${F}`;x.fillText('Success Gap Check',72,H-40);
+ x.font=`500 26px ${F}`;x.textAlign='right';x.fillText('by Abdurrahman Avcioglu',W-72,H-40);x.textAlign='left';
+ $('card').src=cv.toDataURL('image/png');
+ $('card').alt=`Result card: Success Gap ${g} out of 100, ${b[1]}.${t?' Biggest gap: '+t.c.n+'.':''}`;
+ const txt=`Our project's Success Gap score: ${g}/100 (${b[1]}).${t?' Biggest gap: '+t.c.n.toLowerCase()+'.':''} How big is yours? ${URL_}`;
+ $('li').href='https://www.linkedin.com/feed/?shareActive=true&text='+encodeURIComponent(txt);$('li').dataset.t=txt;
+}
+
+const say=(m,keep)=>{$('msg').textContent=m;clearTimeout(say.t);if(!keep)say.t=setTimeout(()=>$('msg').textContent='',4500)};
+$('rows').addEventListener('change',e=>{const r=e.target;if(r.type!='radio')return;const k=r.name[0],i=+r.name.slice(1),n=cp(S);n[k][i]=+r.value;touched.add(i);set(n)});
+$('ex').onclick=()=>{touched.clear();set(cp(EX))};
+$('clr').onclick=()=>{touched.clear();set({t:C.map(()=>3),l:C.map(()=>3)})};
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());render()}};
+$('cpt').onclick=async()=>{try{await navigator.clipboard.writeText($('li').dataset.t);say('Text copied.')}catch(e){say('Your browser blocked copying. Select the text in the LinkedIn share box instead.',1)}};
+$('cpi').onclick=async()=>{const b=$('cpi');b.disabled=true;try{const bl=await new Promise(r=>cv.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);say('Image copied. Paste it into your post.')}catch(e){say('Your browser blocked copying the image. Long-press or right-click the card to save it.',1)}b.disabled=false};
+
+const start=d=>{let s=d&&d.t?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('sgc'))}catch(e){}
+ S=s&&s.t&&s.t.length==C.length&&s.l?s:cp(EX);rows();render();
+ const ro=new ResizeObserver(draw);ro.observe($('radar'));
+ const seen=new Set(),upd=()=>$('bar').classList.toggle('off',seen.size>0||scrollY<300);
+ const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));upd()});
+ ['res','h-tips','card','h-pmi'].forEach(i=>io.observe($(i)));addEventListener('scroll',upd,{passive:true})};
+start({});
+}
+</script>
+</body>
+</html>
